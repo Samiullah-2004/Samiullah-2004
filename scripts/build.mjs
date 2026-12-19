@@ -206,10 +206,19 @@ function prefixIds(svg, p) {
   return svg
 }
 
+// These three logos use live blur filters and masks, which cost weak GPUs more than the rest of a card put
+// together. Icons/Still holds look-alikes without them: Gemini's blurred colours are a small baked image inside
+// the star outline, VS Code's and Zod's soft shadows are plain translucent shapes.
+const STILL = {
+  'Logos/gemini.svg': 'Still/gemini.svg',
+  'Animated/vscode-original.svg': 'Still/vscode.svg',
+  'Animated/logos--zod.svg': 'Still/zod.svg',
+}
+
 const iconSources = new Map()
 function readIconSource(spec) {
   if (iconSources.has(spec)) return iconSources.get(spec)
-  const file = path.join(ROOT, 'Icons', spec)
+  const file = path.join(ROOT, 'Icons', STILL[spec] ?? spec)
   let out
   if (file.endsWith('.png')) {
     const png = fs.readFileSync(file)
@@ -263,13 +272,18 @@ function icon(spec, x, y, size, { mono = false, recolor, color, lucideStroke, lu
     return lucide(spec.slice(7), x, y, size, { stroke: lucideStroke ?? C.neon, width: lucideWidth ?? 1.6 })
   const src = readIconSource(spec)
   let inner = prefixIds(src.inner, nextId('g'))
+  let attrs = src.attrs
   for (const [from, to] of Object.entries(recolor || {})) inner = inner.replaceAll(new RegExp(from, 'gi'), to)
-  const svg = `<svg x="${r2(x)}" y="${r2(y)}" width="${size}" height="${size}" viewBox="${src.viewBox}" ${src.attrs} overflow="visible">${inner}</svg>`
-  if (color) return `<g color="${color}">${svg}</g>`
-  return mono ? `<g filter="url(#mono)">${svg}</g>` : svg
+  if (mono) {
+    if (/<(image|linearGradient|radialGradient|style)\b|style="[^"]*\b(fill|stroke):/.test(inner)) throw new Error(`${spec}: mono only supports flat vector icons`)
+    const flat = (str) => str.replace(/(\s|^)(fill|stroke)="(?!none")[^"]*"/g, `$1$2="${C.white}"`)
+    inner = flat(inner)
+    attrs = flat(attrs)
+    if (!/(\s|^)fill="/.test(attrs)) attrs = `fill="${C.white}" ${attrs}`.trim()
+  }
+  const svg = `<svg x="${r2(x)}" y="${r2(y)}" width="${size}" height="${size}" viewBox="${src.viewBox}" ${attrs} overflow="visible">${inner}</svg>`
+  return color ? `<g color="${color}">${svg}</g>` : svg
 }
-
-const MONO_FILTER = `<filter id="mono" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.93 0 0 0 0 0.93 0 0 0 0 0.93 0 0 0 1 0"/></filter>`
 
 // ─── Shared pieces ─────────────────────────────────────────────────────────
 const BASE_CSS = `
@@ -306,7 +320,7 @@ function spinner(cx, cy, box, color, duration = 6) {
   const petals = [0, 60, 120, 180, 240, 300]
     .map(
       (a) =>
-        `<rect x="${r2(cx - w / 2)}" y="${r2(cy - L)}" width="${r2(w)}" height="${r2(L)}" rx="${r2(w / 2)}" fill="${color}" opacity="${r2(0.4 + (a / 300) * 0.6)}" transform="rotate(${a} ${r2(cx)} ${r2(cy)})"/>`
+        `<rect x="${r2(cx - w / 2)}" y="${r2(cy - L)}" width="${r2(w)}" height="${r2(L)}" rx="${r2(w / 2)}" fill="${color}" fill-opacity="${r2(0.4 + (a / 300) * 0.6)}" transform="rotate(${a} ${r2(cx)} ${r2(cy)})"/>`
     )
     .join('')
   return `<g style="transform-origin:${r2(cx)}px ${r2(cy)}px;animation:spin ${duration}s linear infinite">${petals}</g>`
@@ -345,18 +359,62 @@ function flipKeyframes(name, fraction) {
   return `@keyframes ${name}{${frames}100%{transform:scaleX(1)}}`
 }
 
+// How far a rounded corner cuts into a line that runs `d` px inside the card's edge.
+const cornerInset = (d, r) => (d >= r ? 0 : r - Math.sqrt(r * r - (r - d) * (r - d)))
+
+// Outline of a w×h card with rounded corners, cut down to the box x0,y0 → x1,y1 (by default the whole card).
+// Filling this shape replaces clipping to the card, which slowed down everything drawn inside the clip.
+function cardPath(w, h, r, { x0 = 0, y0 = 0, x1 = w, y1 = h } = {}) {
+  const tl = x0 <= 0 && y0 <= 0 ? r : 0
+  const tr = x1 >= w && y0 <= 0 ? r : 0
+  const br = x1 >= w && y1 >= h ? r : 0
+  const bl = x0 <= 0 && y1 >= h ? r : 0
+  const arc = (c, dx, dy) => (c ? `a${c} ${c} 0 0 1 ${dx} ${dy}` : '')
+  return `M${r2(x0 + tl)} ${r2(y0)}H${r2(x1 - tr)}${arc(tr, tr, tr)}V${r2(y1 - br)}${arc(br, -br, br)}H${r2(x0 + bl)}${arc(bl, -bl, -bl)}V${r2(y0 + tl)}${arc(tl, tl, -tl)}z`
+}
+
+// Viewers redraw a whole SVG on every animation frame, so everything static on a card has to be cheap:
+// no full-card clips, masks, filters or pattern fills. The 32px grid is plain hairlines, and the vignette
+// that used to darken it (it only ever showed on the grid lines) is folded into the lines' gradient.
 function cardFrame(w, h, { radius = 22, grid = true } = {}) {
+  let lines = ''
+  if (grid) {
+    for (let x = 0; x < w; x += 32) {
+      const c = cornerInset(Math.min(x + 0.25, w - x - 0.25), radius)
+      lines += `<rect x="${x}" y="${r2(c)}" width=".5" height="${r2(h - 2 * c)}"/>`
+    }
+    for (let y = 0; y < h; y += 32) {
+      const c = cornerInset(Math.min(y + 0.25, h - y - 0.25), radius)
+      lines += `<rect x="${r2(c)}" y="${y}" width="${r2(w - 2 * c)}" height=".5"/>`
+    }
+  }
   return {
-    defs: `<clipPath id="card"><rect width="${w}" height="${h}" rx="${radius}"/></clipPath>
-<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity=".035"/></pattern>
-<radialGradient id="vignette" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="${C.ink}" stop-opacity="0"/><stop offset=".65" stop-color="${C.ink}" stop-opacity=".45"/><stop offset="1" stop-color="${C.ink}" stop-opacity=".9"/></radialGradient>`,
-    open: `<g clip-path="url(#card)"><rect width="${w}" height="${h}" fill="${C.ink}"/>${grid ? `<rect width="${w}" height="${h}" fill="url(#grid)"/><rect width="${w}" height="${h}" fill="url(#vignette)"/>` : ''}`,
-    close: `</g><rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="${radius}" fill="none" stroke="#ffffff" stroke-opacity=".09"/>`,
+    clip: `<clipPath id="card"><rect width="${w}" height="${h}" rx="${radius}"/></clipPath>`,
+    defs: grid
+      ? `<radialGradient id="grid" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(${r2(w * 0.75)} 0 0 ${r2(h * 0.75)} ${r2(w / 2)} ${r2(h * 0.45)})"><stop offset="0" stop-color="#fff" stop-opacity=".035"/><stop offset=".65" stop-color="#fff" stop-opacity=".01925"/><stop offset="1" stop-color="#fff" stop-opacity=".0035"/></radialGradient>`
+      : '',
+    open: `<rect width="${w}" height="${h}" rx="${radius}" fill="${C.ink}"/>${grid ? `<g fill="url(#grid)">${lines}</g>` : ''}`,
+    close: `<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="${radius}" fill="none" stroke="#ffffff" stroke-opacity=".09"/>`,
   }
 }
 
 const eyebrowCss = (cls, fill, size = 12) =>
   `.${cls}{font:600 ${size}px ${SANS};letter-spacing:.22em;fill:${fill};text-transform:uppercase}`
+
+// Progress of a CSS cubic-bezier() easing at time t (0…1).
+function cubicBezier(x1, y1, x2, y2) {
+  const at = (a, b, u) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3
+  return (t) => {
+    let lo = 0
+    let hi = 1
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2
+      if (at(x1, x2, mid) < t) lo = mid
+      else hi = mid
+    }
+    return at(y1, y2, (lo + hi) / 2)
+  }
+}
 
 // ─── Hero ──────────────────────────────────────────────────────────────────
 async function buildHero() {
@@ -417,7 +475,7 @@ ${lucide('arrow-right', P + nowLabelW + 14 + nowTextW + 8, nowY - 12, 15, { stro
       const id = nextId('odo')
       statsDefs += `<clipPath id="${id}"><rect x="${r2(x - 4)}" y="${r2(base - nSize * 0.98)}" width="${r2(adv + 8)}" height="${r2(nSize * 1.18)}"/></clipPath>`
       statsCss += `@keyframes ${id}{from{transform:translateY(${r2((10 + d) * lh)}px)}to{transform:none}}`
-      const strip = Array.from({ length: 20 }, (_, k) => k % 10)
+      const strip = Array.from({ length: 11 + d }, (_, k) => k % 10)
         .map((k, idx) => `<text x="${r2(x + adv / 2)}" y="${r2(base + (idx - (10 + d)) * lh)}">${k}</text>`)
         .join('')
       statsSvg += `<g clip-path="url(#${id})"><g class="display stat-num" text-anchor="middle" font-size="${nSize}" style="animation:${id} 2s ${EASE} ${s2(delay)} both">${strip}</g></g>`
@@ -434,14 +492,23 @@ ${lucide('arrow-right', P + nowLabelW + 14 + nowTextW + 8, nowY - 12, 15, { stro
   const divider = `<line class="fi" x1="${r2(dividerX)}" y1="${r2(statTop - 6)}" x2="${r2(dividerX)}" y2="${r2(statsBottom + 8)}" stroke="#ffffff" stroke-opacity=".1" style="animation-delay:1s"/>`
 
   const H = Math.round(Math.max(nowY, statsBottom) + 58)
-  const card = cardFrame(W, H, { radius: 28, grid: false })
+  const R = 28
+  const card = cardFrame(W, H, { radius: R, grid: false })
 
-  // Tunnel grid (the portfolio's GridScan background, flattened into 2D)
+  // The background darkens towards the edges. On this card that only shows on the tunnel lines and the scan
+  // pulses, so it is worked into their opacity instead of being painted over the whole card on every frame.
+  const shade = (r) => 1 - Math.min(r < 0.65 ? (r / 0.65) * 0.45 : 0.45 + ((r - 0.65) / 0.35) * 0.45, 0.9)
+
+  // Tunnel grid (the portfolio's GridScan background, flattened into 2D). One path, so crossing lines
+  // don't add up, stroked with a gradient that fades it out towards the vanishing point.
   const vx = W / 2
   const vy = H * 0.46
   const depth = Array.from({ length: 11 }, (_, k) => 1 / (1 + k * 0.55))
+  const ci = cornerInset(0.25, R)
   const rectAt = (s) =>
-    `<rect x="${r2(vx - vx * s)}" y="${r2(vy - vy * s)}" width="${r2(W * s)}" height="${r2(H * s)}"/>`
+    s === 1 // the card's own edge stops where the rounded corners start
+      ? `M${r2(ci)} 0H${r2(W - ci)}M${W} ${r2(ci)}V${r2(H - ci)}M${r2(W - ci)} ${H}H${r2(ci)}M0 ${r2(H - ci)}V${r2(ci)}`
+      : `M${r2(vx - vx * s)} ${r2(vy - vy * s)}h${r2(W * s)}v${r2(H * s)}h${r2(-W * s)}z`
   const inner = depth.at(-1)
   const edge = [
     ...Array.from({ length: 13 }, (_, i) => [(i * W) / 12, 0]),
@@ -450,17 +517,63 @@ ${lucide('arrow-right', P + nowLabelW + 14 + nowTextW + 8, nowY - 12, 15, { stro
     ...Array.from({ length: 7 }, (_, i) => [W, ((i + 1) * H) / 8]),
   ]
   const rays = edge
-    .map(
-      ([ex, ey]) =>
-        `<line x1="${r2(vx + (ex - vx) * inner)}" y1="${r2(vy + (ey - vy) * inner)}" x2="${r2(ex)}" y2="${r2(ey)}"/>`
-    )
+    .map(([ex, ey]) => {
+      let t = 1
+      if ((ex === 0 || ex === W) && (ey === 0 || ey === H)) {
+        // corner rays end on the rounded corner: |centre of the corner − point on the ray| = R
+        const ox = vx - (ex ? W - R : R)
+        const oy = vy - (ey ? H - R : R)
+        const dx = ex - vx
+        const dy = ey - vy
+        const a = dx * dx + dy * dy
+        const b = ox * dx + oy * dy
+        t = (-b + Math.sqrt(b * b - a * (ox * ox + oy * oy - R * R))) / a
+      }
+      return `M${r2(vx + (ex - vx) * inner)} ${r2(vy + (ey - vy) * inner)}L${r2(vx + (ex - vx) * t)} ${r2(vy + (ey - vy) * t)}`
+    })
     .join('')
-  const tunnel = `<g mask="url(#tunnelMask)" stroke="#2a2b2f" stroke-width="1" fill="none">${depth.map(rectAt).join('')}${rays}</g>`
-  const scan = [0, 2.6]
+  const tunnel = `<path class="fi" fill="none" stroke="url(#tunnel)" d="${depth.map(rectAt).join('')}${rays}"/>`
+
+  // Scan pulses: a thin frame with a soft glow. A live blur filter is far too slow on weak devices, so the
+  // glow is the same 6px stroke drawn at offsets that follow the blur's bell curve (sigma = 6 units), which
+  // adds up to the blurred stroke at every size. Offsets are the normal distribution's even quantiles.
+  const GLOW = [-9.2, -5.32, -2.93, -0.94, 0.94, 2.93, 5.32, 9.2]
+  const glow = GLOW.map(
+    (o) =>
+      `<rect x="${-o}" y="${-o}" width="${r2(W + 2 * o)}" height="${r2(H + 2 * o)}" stroke="rgba(160,160,160,${r2((1 - 0.78 ** (1 / GLOW.length)) * 1000) / 1000})" stroke-width="6" vector-effect="non-scaling-stroke"/>`
+  ).join('')
+  const scan = `<g clip-path="url(#card)" fill="none">${[0, 2.6]
     .map(
       (d) =>
-        `<g class="scan" style="animation-delay:${d}s"><rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#a0a0a0" stroke-opacity=".22" stroke-width="6" filter="url(#glow)" vector-effect="non-scaling-stroke"/><rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#a0a0a0" stroke-opacity=".3" stroke-width="1" vector-effect="non-scaling-stroke"/></g>`
+        `<g class="scan" style="animation-delay:${d}s">${glow}<rect width="${W}" height="${H}" stroke="rgba(160,160,160,.3)" vector-effect="non-scaling-stroke"/></g>`
     )
+    .join('')}</g>`
+
+  // The pulse fades in, dims slightly and fades out, eased like its zoom, times the shade it passes through.
+  const ease = cubicBezier(0.55, 0.05, 0.85, 0.4)
+  const shadeOnFrame = (k) => {
+    let sum = 0
+    for (let i = 0; i < 400; i++) {
+      const e = ((i % 100) + 0.5) / 100
+      const [px, py] = [[e, 0], [e, 1], [0, e], [1, e]][Math.floor(i / 100)]
+      const weight = i < 200 ? W : H
+      sum += weight * shade(Math.hypot((px - 0.5) * k, (py - 0.46) * k + 0.01) / 0.75)
+    }
+    return sum / (200 * (W + H))
+  }
+  const scanFade = [0, 2, 4, 6, 8, 10, 12, 18, 24, 30, 36, 42, 48, 54, 60, 65, 70, 75, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100]
+    .map((pct) => {
+      const t = pct / 100
+      const fade = t < 0.12 ? ease(t / 0.12) : t < 0.8 ? 1 - 0.3 * ease((t - 0.12) / 0.68) : 0.7 * (1 - ease((t - 0.8) / 0.2))
+      return `${pct}%{stroke-opacity:${Math.round(fade * shadeOnFrame(0.06 + 1.02 * ease(t)) * 1000) / 1000}}`
+    })
+    .join('')
+  const tunnelStops = [0, 0.05, 0.1, 0.149, 0.25, 0.35, 0.45, 0.56, 0.65, 0.75, 0.85, 0.933, 1]
+    .map((o) => {
+      const r = (o * 0.75) / 0.7
+      const fade = r < 0.16 ? (r / 0.16) * 0.9 : r < 0.6 ? 0.9 + ((r - 0.16) / 0.44) * 0.1 : r < 1 ? 1 - ((r - 0.6) / 0.4) * 0.5 : 0.5
+      return `<stop offset="${o}" stop-color="#2a2b2f" stop-opacity="${Math.round(fade * shade(o) * 1000) / 1000}"/>`
+    })
     .join('')
 
   const pillText = site.availability
@@ -488,21 +601,19 @@ ${eyebrowCss('now-label', C.neon, 11)}
 .pill{font-size:14px;fill:${C.soft}}
 .stat-num{fill:${C.neon}}
 .stat-label{font-size:13.5px;fill:${C.muted};text-anchor:end}
-@keyframes scan{0%{transform:scale(.06);opacity:0}12%{opacity:1}80%{opacity:.7}100%{transform:scale(1.08);opacity:0}}
-.scan{transform-origin:${r2(vx)}px ${r2(vy)}px;animation:scan 5.2s cubic-bezier(.55,.05,.85,.4) infinite both}
+@keyframes scan{from{transform:scale(.06)}to{transform:scale(1.08)}}
+@keyframes scanFade{${scanFade}}
+.scan{transform-origin:${r2(vx)}px ${r2(vy)}px;animation:scan 5.2s cubic-bezier(.55,.05,.85,.4) infinite both,scanFade 5.2s linear infinite both}
 .blob{animation:breathe 6s ease-in-out infinite}
 `
-  const defs = `${card.defs}${h1.defs}${h2.defs}${statsDefs}
-<radialGradient id="tunnelFade" cx="${r2((vx / W) * 100)}%" cy="${r2((vy / H) * 100)}%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".16" stop-color="#fff" stop-opacity=".9"/><stop offset=".6" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></radialGradient>
-<mask id="tunnelMask"><rect width="${W}" height="${H}" fill="url(#tunnelFade)"/></mask>
-<filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
-<radialGradient id="neonBlob"><stop offset="0" stop-color="${C.neon}" stop-opacity=".16"/><stop offset="1" stop-color="${C.neon}" stop-opacity="0"/></radialGradient>`
+  const defs = `${card.clip}${h1.defs}${h2.defs}${statsDefs}
+<radialGradient id="tunnel" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(${r2(W * 0.75)} 0 0 ${r2(H * 0.75)} ${r2(vx)} ${r2(vy)})">${tunnelStops}</radialGradient>
+<radialGradient id="neonBlob" gradientUnits="userSpaceOnUse" cx="${W - 90}" cy="40" r="300"><stop offset="0" stop-color="${C.neon}" stop-opacity=".16"/><stop offset="1" stop-color="${C.neon}" stop-opacity="0"/></radialGradient>`
 
   const body = `${card.open}
-<g class="fi">${tunnel}</g>
+${tunnel}
 ${scan}
-<rect width="${W}" height="${H}" fill="url(#vignette)"/>
-<circle class="blob" cx="${W - 90}" cy="40" r="300" fill="url(#neonBlob)"/>
+<path class="blob" fill="url(#neonBlob)" d="${cardPath(W, H, R, { x0: W - 390, y1: 340 })}"/>
 ${top}
 ${pill}
 ${h1.svg}
@@ -644,7 +755,7 @@ ${flipKeyframes('flip', 0.09)}
 @keyframes glow{0%,18%,100%{stroke:#ffffff;stroke-opacity:.08;fill:#ffffff;fill-opacity:.025}3%{stroke:${C.neon};stroke-opacity:.9;fill:${C.neon};fill-opacity:.07}}
 @keyframes beam{0%{transform:translateX(0)}30%,100%{transform:translateX(${W + BEAM}px)}}
 `
-  const defs = `${card.defs}${MONO_FILTER}
+  const defs = `${card.defs}${card.clip}
 <linearGradient id="beamGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${C.neon}" stop-opacity="0"/><stop offset=".5" stop-color="${C.neon}" stop-opacity=".11"/><stop offset="1" stop-color="${C.neon}" stop-opacity="0"/></linearGradient>`
   const body = `${card.open}
 <g class="fu" style="animation-delay:.05s">
@@ -654,7 +765,7 @@ ${flipKeyframes('flip', 0.09)}
 <text class="count" x="${W - PAD}" y="45" text-anchor="end">${n} ${n === 1 ? 'skill' : 'skills'}</text>
 </g>
 ${tiles}
-<g class="beam"><rect x="${-BEAM}" y="0" width="${BEAM}" height="${H}" fill="url(#beamGrad)"/><rect x="${-BEAM / 2 - 0.5}" y="0" width="1" height="${H}" fill="${C.neon}" opacity=".28"/></g>
+<g clip-path="url(#card)"><g class="beam"><rect x="${-BEAM}" y="0" width="${BEAM}" height="${H}" fill="url(#beamGrad)"/><rect x="${-BEAM / 2 - 0.5}" y="0" width="1" height="${H}" fill="${C.neon}" fill-opacity=".28"/></g></g>
 ${card.close}`
   return doc({
     w: W,
@@ -767,7 +878,8 @@ async function buildCover(p) {
   const statusW = sansW(p.status, stSize, 600, stSize * 0.18) + (live ? 30 : 20) * k
   const sx = W - PAD * 0.8 - statusW
   const dotR = 5 * k
-  const bar = `<rect width="${W}" height="${BAR}" fill="${C.surface}"/>
+  const R = Math.round(16 * k)
+  const bar = `<path d="${cardPath(W, H, R, { y1: BAR })}" fill="${C.surface}"/>
 <line x1="0" y1="${BAR - 0.5}" x2="${W}" y2="${BAR - 0.5}" stroke="#ffffff" stroke-opacity=".07"/>
 ${[0, 1, 2].map((i) => `<circle cx="${r2(PAD + i * dotR * 3.4)}" cy="${BAR / 2}" r="${r2(dotR)}" fill="#ffffff" fill-opacity="${i === 0 ? 0.22 : 0.13}"/>`).join('')}
 <rect x="${r2((W - urlW) / 2)}" y="${r2(BAR / 2 - urlH / 2)}" width="${r2(urlW)}" height="${urlH}" rx="${urlH / 2}" fill="#ffffff" fill-opacity=".05" stroke="#ffffff" stroke-opacity=".06"/>
@@ -797,12 +909,10 @@ ${live ? `<circle class="ping" cx="${r2(sx + 13 * k)}" cy="${BAR / 2}" r="${r2(3
       right -= Math.max(antonW(s.value, vSize), sansW(s.label, lSize)) + 40 * k
     })
   }
-  const overlay = `<g clip-path="url(#shotClip)">
-<image class="shot" x="0" y="${BAR}" width="${W}" height="${IMG}" preserveAspectRatio="xMidYMid slice" href="data:image/webp;base64,${shot}"/>
+  const picture = `<image class="shot" x="0" y="${BAR}" width="${W}" height="${IMG}" preserveAspectRatio="xMidYMid slice" href="data:image/webp;base64,${shot}"/>
 <rect x="0" y="${BAR}" width="${W}" height="${IMG}" fill="url(#shade)"/>
-<g class="sheen"><rect x="-260" y="${BAR - 40}" width="190" height="${IMG + 80}" fill="url(#sheenGrad)"/></g>
-</g>
-<text class="eyebrow fu" x="${PAD}" y="${r2(tBase - capH(titleSize) - ebSize * 1.4)}" style="animation-delay:.35s">${esc(p.eyebrow)}</text>
+<rect class="sheen" x="-260" y="${BAR}" width="190" height="${IMG}" fill="url(#sheenGrad)"/>`
+  const overlay = `<text class="eyebrow fu" x="${PAD}" y="${r2(tBase - capH(titleSize) - ebSize * 1.4)}" style="animation-delay:.35s">${esc(p.eyebrow)}</text>
 ${t.svg}
 <text class="sans sub fu" x="${PAD}" y="${r2(subY)}" style="animation-delay:.8s">${esc(p.subtitle)}</text>
 ${stats}`
@@ -834,14 +944,15 @@ ${eyebrowCss('eyebrow', C.neon, r2(ebSize))}
 @keyframes sheen{0%{transform:translateX(0) skewX(-18deg)}28%,100%{transform:translateX(${W + 520}px) skewX(-18deg)}}
 .sheen{animation:sheen 7s cubic-bezier(.45,0,.25,1) 1.4s infinite both}
 `
-  const defs = `${card.defs}${MONO_FILTER}${t.defs}
-<clipPath id="shotClip"><rect x="0" y="${BAR}" width="${W}" height="${IMG}"/></clipPath>
+  const defs = `${card.defs}${t.defs}
 <linearGradient id="shade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${C.ink}" stop-opacity="0"/><stop offset=".4" stop-color="${C.ink}" stop-opacity=".05"/><stop offset=".74" stop-color="${C.ink}" stop-opacity=".8"/><stop offset="1" stop-color="${C.ink}" stop-opacity=".97"/></linearGradient>
 <linearGradient id="sheenGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
-  const body = `${card.open}
+  // The screenshot starts slightly enlarged; the bar and footer cover the overflow, so it needs no clip.
+  const body = `<rect y="${BAR - 1}" width="${W}" height="${IMG + 2}" fill="${C.ink}"/>
+${picture}
 ${bar}
+<path d="${cardPath(W, H, R, { y0: BAR + IMG })}" fill="#0e0e0f"/>
 ${overlay}
-<rect x="0" y="${BAR + IMG}" width="${W}" height="${FOOT}" fill="#0e0e0f"/>
 <line x1="0" y1="${BAR + IMG + 0.5}" x2="${W}" y2="${BAR + IMG + 0.5}" stroke="#ffffff" stroke-opacity=".07"/>
 ${pills.join('\n')}
 ${card.close}`
@@ -902,7 +1013,7 @@ ${eyebrowCss('eb', C.muted)}
 .blob{animation:breathe 7s ease-in-out infinite}
 `
   const body = `${card.open}
-<circle class="blob" cx="${W - 60}" cy="${H - 20}" r="320" fill="url(#neonBlob)"/>
+<path class="blob" fill="url(#neonBlob)" d="${cardPath(W, H, 28, { x0: W - 380, y0: H - 340 })}"/>
 <g class="fi">
 <circle class="ping" cx="${P + 4}" cy="66" r="4" fill="${C.neon}"/><circle cx="${P + 4}" cy="66" r="4" fill="${C.neon}"/>
 <text class="eb" x="${P + 20}" y="70">${esc(contact.eyebrow)}</text>
@@ -930,7 +1041,7 @@ ${card.close}`
     title: "Let's build something great",
     desc: `${contact.note} Email: ${site.email}`,
     css,
-    defs: `${card.defs}${lineDefs.join('')}<radialGradient id="neonBlob"><stop offset="0" stop-color="${C.neon}" stop-opacity=".14"/><stop offset="1" stop-color="${C.neon}" stop-opacity="0"/></radialGradient>`,
+    defs: `${card.defs}${lineDefs.join('')}<radialGradient id="neonBlob" gradientUnits="userSpaceOnUse" cx="${W - 60}" cy="${H - 20}" r="320"><stop offset="0" stop-color="${C.neon}" stop-opacity=".14"/><stop offset="1" stop-color="${C.neon}" stop-opacity="0"/></radialGradient>`,
     body,
     font: await antonFace(antonText),
   })
