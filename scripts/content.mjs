@@ -1,5 +1,5 @@
-// The skills on the keyboard and in the README's list.
-// `icon` is a file in Icons/; entries marked lucide:<name> have no logo, so they appear only in the list.
+// The skills on the keyboard and on the category pictures.
+// `icon` is a file in Icons/; entries marked lucide:<name> have no logo, so they get a line icon from lucide.json and stay off the keyboard.
 // `mono: true` draws a one-colour logo in a single ink. `recolor: { from: to }` swaps individual colours.
 export const skillCategories = [
   {
@@ -7,7 +7,7 @@ export const skillCategories = [
     items: [
       { name: 'JavaScript', icon: 'Animated/javascript-original.svg' },
       { name: 'TypeScript', icon: 'Animated/typescript-original.svg' },
-      { name: 'Python', icon: 'lucide:terminal' },
+      { name: 'Python', icon: 'Logos/python.svg' },
       { name: 'SQL', icon: 'lucide:database' },
     ],
   },
@@ -22,7 +22,7 @@ export const skillCategories = [
       { name: 'HTML5', icon: 'Animated/html5-original.svg' },
       { name: 'CSS3', icon: 'Animated/css3-original.svg' },
       { name: 'React Hook Form', icon: 'Animated/reacthookform.svg' },
-      { name: 'React Router', icon: 'Animated/reactrouter-original.svg' },
+      { name: 'React Router', icon: 'Animated/reactrouter-original.svg', recolor: { '#121212': '#ece7dd' } },
     ],
   },
   {

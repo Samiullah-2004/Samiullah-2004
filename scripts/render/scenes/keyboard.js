@@ -9,7 +9,7 @@ const ROWS = [[...'l'.repeat(13).split('').map((k) => [k, 1]), ['c', 2]], [['c',
 export async function setup(st, o) {
   rig(st, { span: 10, cone: 0.55, key: 3.6, sky: 0.35, rim: 1.1, keyPos: [-9, 13, -6] }); floor(st, { rx: 13, rz: 8, y: -1.0, op: 0.9 })
   const root = new THREE.Group(); st.scene.add(root); root.rotation.x = 0.07
-  const all = Object.fromEntries(skillCategories.flatMap((c) => c.items).filter((i) => !i.icon.startsWith('lucide')).map((i) => [i.name, i]))
+  const all = Object.fromEntries(skillCategories.flatMap((c) => c.items).filter((i) => !i.icon.startsWith('lucide') && i.name !== 'Python').map((i) => [i.name, i]))
   // the tools used every day sit on the home rows
   const first = ['JavaScript', 'TypeScript', 'React.js', 'Next.js', 'Node.js', 'PostgreSQL', 'Tailwind CSS', 'MongoDB', 'Docker', 'GraphQL', 'Socket.IO', 'Stripe', 'Prisma ORM', 'Supabase', 'Express.js', 'Redux']
   const last = ['MiniMax Voice', 'Serverless', 'OpenShift', 'AWS ECS', 'AWS EC2'], names = [...first, ...Object.keys(all).filter((n) => !first.includes(n) && !last.includes(n)), ...last], order = [2, 1, 3, 0, 4], slots = []

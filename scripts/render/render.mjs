@@ -1,4 +1,4 @@
-// node render.mjs scene.js out_dir [key=val…]  scene exports: size, frames, setup(studio, opts) → update(t 0..1)
+// node render.mjs scene.js out_dir [key=val…]  scene exports: size, frames, setup(studio, opts) → update(t 0..1), and calm(t, opts) → true while nothing moves (that frame is rendered once)
 import fs from 'node:fs'
 import path from 'node:path'
 import http from 'node:http'
@@ -20,7 +20,7 @@ try {
   const p = await b.newPage(400, 300); await p.goto(base + '/page'); const t0 = Date.now()
   const r = await p.S('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async()=>{const m=await import('/${scene}');const {Studio}=await import('/studio.js');const o=${JSON.stringify(o)};
     const [w,h]=m.size(o);const st=new Studio({width:w,height:h,...(m.studio?.(o)||{}),...(o.spp?{samples:+o.spp}:{})});const up=await m.setup(st,o);const N=+(o.frames||m.frames);const list=o.at?o.at.split(',').map(Number):[...Array(N).keys()].filter(i=>i%(+(o.mod||1))===+(o.rem||0));
-    st.frame(0,up,2);for(const i of list){st.frame(i/N,up);const u=new Uint8Array(await st.shot('image/png'));await fetch('/f'+String(i).padStart(4,'0')+'.png',{method:'POST',body:u})}
+    st.frame(0,up,2);let calm;for(const i of list){const c=m.calm?.(i/N,o);let u=c&&calm;if(!u){st.frame(i/N,up);u=new Uint8Array(await st.shot('image/png'));if(c)calm=u}await fetch('/f'+String(i).padStart(4,'0')+'.png',{method:'POST',body:u})}
     const g=st.renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'?'})()` })
   if (r.exceptionDetails) { console.log('FAILED', r.exceptionDetails.exception?.description); process.exitCode = 1 } else console.log(r.result.value, ((Date.now() - t0) / 1000).toFixed(1) + 's')
 } finally { await b.close(); srv.close() }

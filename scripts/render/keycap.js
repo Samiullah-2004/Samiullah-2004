@@ -8,8 +8,12 @@ export function cap(w = 0.94, d = 0.94, h = 0.42, inset = 0.1) {
   const c = P.length / 3; P.push(0, h - 0.022, 0); for (let i = 0; i < M; i++) I.push((R.length - 1) * M + i, c, (R.length - 1) * M + (i + 1) % M)
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g
 }
+let lines
 const STILL = { 'Logos/gemini.svg': 'Still/gemini.svg', 'Animated/vscode-original.svg': 'Still/vscode.svg', 'Animated/logos--zod.svg': 'Still/zod.svg' }
 export async function logo({ icon, mono, recolor }, px = 256, ink = '#ece7dd') {
+  if (icon.startsWith('lucide:')) { // no brand mark exists, so it gets a line icon in copper
+    lines ??= await (await fetch('/repo/scripts/lucide.json')).json(); const n = lines[icon.slice(7)]; if (!n) throw new Error('no icon ' + icon)
+    const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(await img(URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="#f0a273" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${n.map(([t, a]) => `<${t} ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('')}</svg>`], { type: 'image/svg+xml' }))), 0, 0); return c }
   const u = '/repo/Icons/' + (STILL[icon] || icon), c = document.createElement('canvas'); c.width = c.height = px; const g = c.getContext('2d'); let src = u
   if (u.endsWith('.svg')) { let s = (await (await fetch(u)).text()).replace(/<style>[\s\S]*?<\/style>/g, ''); for (const [a, b] of Object.entries(recolor || {})) s = s.replaceAll(new RegExp(a, 'gi'), b); const e = new DOMParser().parseFromString(s, 'image/svg+xml').documentElement, vb = (e.getAttribute('viewBox') || `0 0 ${parseFloat(e.getAttribute('width'))} ${parseFloat(e.getAttribute('height'))}`).split(/[\s,]+/).map(Number), k = px / Math.max(vb[2], vb[3]); e.setAttribute('viewBox', vb.join(' ')); e.setAttribute('width', vb[2] * k); e.setAttribute('height', vb[3] * k); src = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(e)], { type: 'image/svg+xml' })) }
   const i = await img(src), k = px / Math.max(i.width, i.height); g.drawImage(i, (px - i.width * k) / 2, (px - i.height * k) / 2, i.width * k, i.height * k)

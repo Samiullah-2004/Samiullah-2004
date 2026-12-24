@@ -9,7 +9,7 @@
 
 ### I build complete web products: the interface, the API, the data and AI behind it, the payments, and the servers it runs on.
 
-I have **2+ years** of experience and **13 projects** behind me, four of them AI products. I work mainly in React, Next.js, TypeScript, Node.js, PostgreSQL and MongoDB, and I specialise in AI SaaS, real-time systems and payments.
+I have **2+ years** of experience and **16 projects** on this page, four of them AI products. I work mainly in React, Next.js, TypeScript, Node.js, PostgreSQL and MongoDB, and I specialise in AI SaaS, real-time systems and payments.
 
 I'm a full-stack developer at **JayTech Elite Firm**, where I co-built **SmokeScreen V2**, a live AI video SaaS now in production, with the Lead Developer. I'm based in Lahore and open to remote roles and [freelance work](https://www.upwork.com/freelancers/~01ffa5cf678d8eff63).
 
@@ -61,23 +61,105 @@ I co-built the V2 rebuild for JayTech Elite Firm: the design system and 35+ page
 
 <br />
 
+<div align="center">
 <details>
-<summary><b>Nine more projects</b></summary>
+<summary><a name="projects"><picture><source media="(max-width: 768px)" srcset="./assets/3d/open-projects-mobile.webp" /><img src="./assets/3d/open-projects.webp" width="92%" alt="See 9 more projects" /></picture></a></summary>
+<div align="left">
 <br />
 
-| Project | What it is | Built with | Links |
-| :-- | :-- | :-- | :-- |
-| **OnyxChess** | Real-time multiplayer chess with turn enforcement and a board that flips per player | Node.js · Socket.IO · chess.js | [Code](https://github.com/Samiullah-2004/OnyxChess) |
-| **LivePin** | Live multi-user location tracking on an interactive map | Node.js · Socket.IO · Leaflet.js | [Code](https://github.com/Samiullah-2004/LivePin) |
-| **Movie Browser** | Movie discovery app | React · TMDB API · Tailwind CSS | [Live](https://movie-browser-khaki-seven.vercel.app/) · [Code](https://github.com/Samiullah-2004/Movie-Browser) |
-| **Paste App** | Snippet manager with a single Redux store, live word counts and search | React · Redux Toolkit · React Router | [Live](https://paste-app-pied-iota.vercel.app/) · [Code](https://github.com/Samiullah-2004/Paste-App) |
-| **Toolbox** | All-in-one web toolkit for PDF, audio, video and image files; most tools run privately in the browser, heavy jobs (OCR, document scanning) on a Python backend | TypeScript · Rust/WASM · ffmpeg.wasm · Python (FastAPI) | [Code](https://github.com/Samiullah-2004/Toolbox) |
-| **Currency Exchange** | Real-time currency converter using live exchange-rate APIs | HTML · CSS · JavaScript | [Live](https://samiullah-2004.github.io/Currency-Exchange-App/) · [Code](https://github.com/Samiullah-2004/Currency-Exchange-App) |
-| **Crypto Tracker** | Live prices, market caps and 24h changes for the top 10 coins | JavaScript · CoinGecko API | [Live](https://samiullah-2004.github.io/Crypto-Price-Tracker/) · [Code](https://github.com/Samiullah-2004/Crypto-Price-Tracker) |
-| **Skycast** | Minimal weather app for any city in the world | JavaScript · Open-Meteo API | [Live](https://samiullah-2004.github.io/Skycast-Weather-App/) · [Code](https://github.com/Samiullah-2004/Skycast-Weather-App) |
-| **Portfolio** | My site: GSAP, Lenis, a WebGL grid and a glass cursor | React 19 · GSAP · Tailwind CSS v4 | [Live](https://samiullah-portfolio-orpin.vercel.app/) · [Code](https://github.com/Samiullah-2004/Portfolio) |
+<a href="https://github.com/Samiullah-2004/OnyxChess"><img src="./assets/3d/onyxchess.webp" align="left" width="300" alt="OnyxChess: a chessboard lifting off the screen between the two player panels." /></a>
 
+**[OnyxChess](https://github.com/Samiullah-2004/OnyxChess)**
+
+Real-time multiplayer chess with turn enforcement and a board that flips for each player.
+
+Built with Node.js, Socket.IO and chess.js. [Source code](https://github.com/Samiullah-2004/OnyxChess)
+
+<br clear="all" />
+
+<a href="https://github.com/Samiullah-2004/LivePin"><img src="./assets/3d/livepin.webp" align="left" width="300" alt="LivePin: three location pins standing on a live map." /></a>
+
+**[LivePin](https://github.com/Samiullah-2004/LivePin)**
+
+Live location tracking for many users at once on an interactive map.
+
+Built with Node.js, Socket.IO and Leaflet.js. [Source code](https://github.com/Samiullah-2004/LivePin)
+
+<br clear="all" />
+
+<a href="https://movie-browser-khaki-seven.vercel.app/"><img src="./assets/3d/moviebrowser.webp" align="left" width="300" alt="Movie Browser: rows of movie posters lifting off the screen." /></a>
+
+**[Movie Browser](https://movie-browser-khaki-seven.vercel.app/)**
+
+A movie discovery app with search, genres and favourites.
+
+Built with React, the TMDB API and Tailwind CSS. [Live site](https://movie-browser-khaki-seven.vercel.app/) or [source code](https://github.com/Samiullah-2004/Movie-Browser)
+
+<br clear="all" />
+
+<a href="https://paste-app-pied-iota.vercel.app/"><img src="./assets/3d/pasteapp.webp" align="left" width="300" alt="Paste App: the new paste form lifting off the screen." /></a>
+
+**[Paste App](https://paste-app-pied-iota.vercel.app/)**
+
+A snippet manager with a single Redux store and instant search.
+
+Built with React, Redux Toolkit and React Router. [Live site](https://paste-app-pied-iota.vercel.app/) or [source code](https://github.com/Samiullah-2004/Paste-App)
+
+<br clear="all" />
+
+<a href="https://github.com/Samiullah-2004/Toolbox"><img src="./assets/3d/toolbox.webp" align="left" width="300" alt="Toolbox: the Toolbox home page with its file drop area lifting off the screen." /></a>
+
+**[Toolbox](https://github.com/Samiullah-2004/Toolbox)**
+
+One web toolkit for PDF, audio, video and image files. Most tools run privately in the browser; heavy jobs such as OCR and document scanning run on a Python backend.
+
+Built with TypeScript, Rust and WebAssembly, ffmpeg.wasm and FastAPI. [Source code](https://github.com/Samiullah-2004/Toolbox)
+
+<br clear="all" />
+
+<a href="https://samiullah-2004.github.io/Currency-Exchange-App/"><img src="./assets/3d/currency.webp" align="left" width="300" alt="Currency Exchange: the converter card with its currency fields lifting off the screen." /></a>
+
+**[Currency Exchange](https://samiullah-2004.github.io/Currency-Exchange-App/)**
+
+A real-time currency converter using live exchange-rate APIs.
+
+Built with HTML, CSS and JavaScript. [Live site](https://samiullah-2004.github.io/Currency-Exchange-App/) or [source code](https://github.com/Samiullah-2004/Currency-Exchange-App)
+
+<br clear="all" />
+
+<a href="https://samiullah-2004.github.io/Crypto-Price-Tracker/"><img src="./assets/3d/crypto.webp" align="left" width="300" alt="Crypto Tracker: market statistics and price ticker lifting off the screen." /></a>
+
+**[Crypto Tracker](https://samiullah-2004.github.io/Crypto-Price-Tracker/)**
+
+Live prices, market caps and 24-hour changes for the top 5 coins.
+
+Built with JavaScript and the CoinGecko API. [Live site](https://samiullah-2004.github.io/Crypto-Price-Tracker/) or [source code](https://github.com/Samiullah-2004/Crypto-Price-Tracker)
+
+<br clear="all" />
+
+<a href="https://samiullah-2004.github.io/Skycast-Weather-App/"><img src="./assets/3d/skycast.webp" align="left" width="300" alt="Skycast: a weather card for Lahore lifting off the screen." /></a>
+
+**[Skycast](https://samiullah-2004.github.io/Skycast-Weather-App/)**
+
+A minimal weather app for any city in the world.
+
+Built with JavaScript and the Open-Meteo API. [Live site](https://samiullah-2004.github.io/Skycast-Weather-App/) or [source code](https://github.com/Samiullah-2004/Skycast-Weather-App)
+
+<br clear="all" />
+
+<a href="https://samiullah-portfolio-orpin.vercel.app/"><img src="./assets/3d/portfolio.webp" align="left" width="300" alt="Portfolio: the portfolio home page on a layered screen." /></a>
+
+**[Portfolio](https://samiullah-portfolio-orpin.vercel.app/)**
+
+My own site: one 3D world sits behind the page, and scrolling flies the camera from section to section.
+
+Built with React 19, three.js, Lenis and Tailwind CSS v4. [Live site](https://samiullah-portfolio-orpin.vercel.app/) or [source code](https://github.com/Samiullah-2004/Portfolio)
+
+<br clear="all" />
+
+</div>
 </details>
+</div>
 
 I also contribute to open source: I was the first external contributor to get a [pull request merged into klorn](https://github.com/k08200/klorn/pull/1178), after two rounds of maintainer review.
 
@@ -87,37 +169,41 @@ I also contribute to open source: I was the first external contributor to get a 
 
 <a href="https://samiullah-portfolio-orpin.vercel.app/"><picture><source media="(max-width: 768px)" srcset="./assets/3d/keyboard-mobile.webp" /><img src="./assets/3d/keyboard.webp" width="100%" alt="A mechanical keyboard whose keys carry the logos of the technologies I use, from JavaScript, TypeScript and React to PostgreSQL, Docker and AWS. The Enter key is copper." /></picture></a>
 
+<div align="center">
 <details>
-<summary><b>All 94 languages, frameworks and services</b></summary>
+<summary><a name="tools"><picture><source media="(max-width: 768px)" srcset="./assets/3d/open-tools-mobile.webp" /><img src="./assets/3d/open-tools.webp" width="92%" alt="See all 94 tools: languages, frameworks and services" /></picture></a></summary>
+<div align="left">
 <br />
 
-**Languages:** JavaScript, TypeScript, Python, SQL
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-languages-mobile.webp" /><img src="./assets/3d/tools-languages.webp" width="100%" alt="Languages: JavaScript, TypeScript, Python, SQL" /></picture>
 
-**Frontend:** Next.js, React.js, Redux, Tailwind CSS, Vite, HTML5, CSS3, React Hook Form, React Router
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-frontend-mobile.webp" /><img src="./assets/3d/tools-frontend.webp" width="100%" alt="Frontend: Next.js, React.js, Redux, Tailwind CSS, Vite, HTML5, CSS3, React Hook Form, React Router" /></picture>
 
-**Backend:** Node.js, Express.js, REST APIs, GraphQL, Apollo Server, Socket.IO, WebSockets, WebRTC, JWT Auth, OAuth, NextAuth.js, bcrypt, Zod, Multer, EJS, Webhooks, Resend
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-backend-mobile.webp" /><img src="./assets/3d/tools-backend.webp" width="100%" alt="Backend: Node.js, Express.js, REST APIs, GraphQL, Apollo Server, Socket.IO, WebSockets, WebRTC, JWT Auth, OAuth, NextAuth.js, bcrypt, Zod, Multer, EJS, Webhooks, Resend" /></picture>
 
-**Payments:** Stripe, Flutterwave, Squad
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-payments-mobile.webp" /><img src="./assets/3d/tools-payments.webp" width="100%" alt="Payments: Stripe, Flutterwave, Squad" /></picture>
 
-**Databases:** PostgreSQL, Prisma ORM, pgvector, Supabase, Row Level Security, MongoDB, Mongoose, DynamoDB, MySQL, SQLite, SQL Developer
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-databases-mobile.webp" /><img src="./assets/3d/tools-databases.webp" width="100%" alt="Databases: PostgreSQL, Prisma ORM, pgvector, Supabase, Row Level Security, MongoDB, Mongoose, DynamoDB, MySQL, SQLite, SQL Developer" /></picture>
 
-**AI and RAG:** Google Gemini, Groq (Llama 3.3), Hugging Face, Claude, OpenRouter, fal.ai, MiniMax Voice, Decart Live AI, RAG Pipelines, Vector Embeddings, Prompt Engineering
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-ai-rag-mobile.webp" /><img src="./assets/3d/tools-ai-rag.webp" width="100%" alt="AI and RAG: Google Gemini, Groq (Llama 3.3), Hugging Face, Claude, OpenRouter, fal.ai, MiniMax Voice, Decart Live AI, RAG Pipelines, Vector Embeddings, Prompt Engineering" /></picture>
 
-**Browser and Media:** Web Audio API, WebAssembly, Web Workers, MediaRecorder, Canvas API
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-browser-media-mobile.webp" /><img src="./assets/3d/tools-browser-media.webp" width="100%" alt="Browser and Media: Web Audio API, WebAssembly, Web Workers, MediaRecorder, Canvas API" /></picture>
 
-**Animation:** GSAP, Framer Motion, Lenis
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-animation-mobile.webp" /><img src="./assets/3d/tools-animation.webp" width="100%" alt="Animation: GSAP, Framer Motion, Lenis" /></picture>
 
-**Testing:** Jest, Vitest, Supertest, Playwright, Headless Chrome (CDP)
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-testing-mobile.webp" /><img src="./assets/3d/tools-testing.webp" width="100%" alt="Testing: Jest, Vitest, Supertest, Playwright, Headless Chrome (CDP)" /></picture>
 
-**Cloud and DevOps:** Docker, Kubernetes, AWS, AWS EC2, AWS ECS, AWS ECR, OpenShift, Serverless, Microservices, Nginx, GitHub Actions
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-cloud-devops-mobile.webp" /><img src="./assets/3d/tools-cloud-devops.webp" width="100%" alt="Cloud and DevOps: Docker, Kubernetes, AWS, AWS EC2, AWS ECS, AWS ECR, OpenShift, Serverless, Microservices, Nginx, GitHub Actions" /></picture>
 
-**Deployment:** Vercel, Railway, Render, Hostinger
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-deployment-mobile.webp" /><img src="./assets/3d/tools-deployment.webp" width="100%" alt="Deployment: Vercel, Railway, Render, Hostinger" /></picture>
 
-**Tools:** Git, GitHub, VS Code, Postman, Cloudinary, Monaco Editor, Recharts, Electron
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-tools-mobile.webp" /><img src="./assets/3d/tools-tools.webp" width="100%" alt="Tools: Git, GitHub, VS Code, Postman, Cloudinary, Monaco Editor, Recharts, Electron" /></picture>
 
-**Design:** UI/UX Design, Design Systems, Responsive Design
+<picture><source media="(max-width: 768px)" srcset="./assets/3d/tools-design-mobile.webp" /><img src="./assets/3d/tools-design.webp" width="100%" alt="Design: UI/UX Design, Design Systems, Responsive Design" /></picture>
 
+</div>
 </details>
+</div>
 
 <br />
 
