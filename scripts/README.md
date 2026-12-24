@@ -1,21 +1,31 @@
-# Profile assets
+# How the profile pictures are made
 
-Every animated card on the profile (hero, section headings, stack panels, project cards, contact card and buttons) is an SVG in `assets/svg`, generated from `content.mjs`.
+Every picture in `assets/3d` is a three.js scene in `scripts/render/scenes`, rendered frame by frame in headless Chrome and packed into animated WebP.
 
 ```bash
-node scripts/build.mjs
+cd scripts/render
+npm install
+node build.mjs                 # everything (about 20 minutes on a laptop GPU)
+node build.mjs hero contact    # only some pictures
+node build.mjs --pack hero     # pack again without rendering again
 ```
 
-Node 18+ and no dependencies. The first run downloads the Anton font from Google Fonts into `scripts/.cache` (git-ignored) and embeds a subset of it in each SVG.
+Node 20.11+ and Google Chrome. If Chrome isn't in its default Windows folder, set the `CHROME` environment variable to its path.
+
+## Where things are
+
+- `render/studio.js`: the camera and film. Each frame averages many passes with the lens, shutter and lamps moved slightly.
+- `render/kit.js`: the shared set: lights, floor, and the ceramic, copper, graphite and titanium materials.
+- `render/keycap.js`: keycaps, logos and printed legends.
+- `render/scenes/`: one file per picture.
+- `render/encode.mjs`: fades the edges into GitHub's dark page colour and packs the frames.
+- `content.mjs`: the skills shown on the keyboard and listed in the README.
 
 ## Common edits
 
-- **Add a skill:** add `{ name, icon }` to its category in `content.mjs`. Icons can point at `Icons/Animated`, `Icons/Logos`, or a Lucide line icon (`lucide:<name>`, see `lucide.json`).
-- **Add a project card:** drop a 16:9 WebP screenshot into `assets/screens/<slug>.webp`, add the project to `projects` in `content.mjs`, and add a cell for it in the README.
-- **Change the intro, stats or headings:** edit `site`, `headings` or `contact` in `content.mjs`.
+- **Change a project screenshot:** replace `assets/screens/<name>.webp` (16:9), adjust the `crop` and `parts` positions in `scenes/project.js`, then build that name.
+- **Change a skill:** edit `content.mjs`, update the list in the main README, then build `keyboard`.
 
-## Icon sources
+## Credits
 
-- `Icons/Animated`: the original animated icon set (Devicon, SVG Logos, theSVG).
-- `Icons/Logos`: brand logos from the portfolio and from [Iconify](https://iconify.design) (SVG Logos, Simple Icons, Material Design Icons).
-- `lucide.json`: icon paths from [Lucide](https://lucide.dev), ISC License.
+Typeface: [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License 1.1. Logos: Devicon, SVG Logos, theSVG, Simple Icons and Material Design Icons through [Iconify](https://iconify.design); each belongs to its owner.

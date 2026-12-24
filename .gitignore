@@ -1,1 +1,3 @@
 scripts/.cache/
+scripts/render/node_modules/
+scripts/render/frames/
